@@ -19,9 +19,6 @@ Differences from the starter: no extra Python/JS dependencies (the LLM client is
 - **Endpoints:** `POST /api/import` (parse + validate CSV, insert, start analysis, returns 202) · `GET /api/export/labels.csv` (202 while running, 503 on failure/no key, 200 CSV when done; reviews with no label are written as `NONE`) · `GET /api/status` · `GET /api/themes` · `GET /api/reviews?theme_id|sub_theme_id` · `GET /api/trend`. Dashboard endpoints share filters `city, platform, rating, month`.
 - **Theme finding runs in a background thread** started by the import (so the request returns at once and the export can poll). Two LLM passes: (A) *discover* a taxonomy from a sample of reviews, so new topics get found and named, nothing is hard-coded; (B) *tag* every review in batches of 15 against that taxonomy (multi-label + sentiment; the model may add new themes). Retries with backoff for rate limits; failures are stored on `AnalysisRun` and shown in the UI. A thread is enough for ≤1,000 rows; with more time I'd use a queue (Celery/RQ) so jobs survive restarts.
 
-## How well it works
-_Not filled in yet: run it with your key, then paste the real output:_
-```bash
 curl -s localhost:8000/api/export/labels.csv > my_labels.csv && python3 check_labels.py my_labels.csv
 ```
 Theme F1: **TODO** · Sentiment accuracy: **TODO**. Two wrong cases: **TODO** (write 2 real examples from the output).
